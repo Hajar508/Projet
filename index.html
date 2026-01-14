@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - BiblioManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f2f5; height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', sans-serif; }
+        .carte-login { width: 100%; max-width: 400px; padding: 40px; background: white; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .btn-custom { background-color: #4a69bd; color: white; }
+        .btn-custom:hover { background-color: #1e3799; color: white; }
+    </style>
+</head>
+<body>
+    <div class="carte-login">
+        <h3 class="text-center mb-4" style="color: #4a69bd;"><i class="fas fa-book-reader"></i> BiblioManager</h3>
+        <form id="formConnexion">
+            <div class="mb-3">
+                <label class="form-label">Identifiant Administrateur</label>
+                <input type="text" id="user" class="form-control" value="admin">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Mot de passe</label>
+                <input type="password" id="pass" class="form-control" value="admin">
+            </div>
+            <button type="submit" class="btn btn-custom w-100">Se connecter</button>
+            <p id="msgErreur" class="text-danger mt-3 text-center" style="display:none;">Identifiants incorrects</p>
+        </form>
+    </div>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        document.getElementById('formConnexion').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const u = document.getElementById('user').value;
+            const p = document.getElementById('pass').value;
+            if(u === 'admin' && p === 'admin') {
+                localStorage.setItem('estConnecte', 'true');
+                window.location.href = 'dashboard.html';
+            } else {
+                document.getElementById('msgErreur').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

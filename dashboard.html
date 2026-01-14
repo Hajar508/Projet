@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - BiblioManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body { background-color: #f8f9fa; overflow-x: hidden; }
+        #wrapper { display: flex; }
+        #sidebar { min-width: 250px; max-width: 250px; min-height: 100vh; background: #2c3e50; color: #ecf0f1; }
+        #sidebar .titre { padding: 25px; font-size: 1.4rem; font-weight: bold; text-align: center; background: #1a252f; border-bottom: 1px solid #34495e; }
+        #sidebar a { padding: 15px 25px; display: block; color: #bdc3c7; text-decoration: none; border-bottom: 1px solid #34495e; transition: 0.3s; }
+        #sidebar a:hover, #sidebar a.active { background: #34495e; color: #fff; padding-left: 30px; }
+        #contenu { width: 100%; padding: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 5px solid #3498db; }
+        .graph-card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+<div id="wrapper">
+    <div id="sidebar">
+        <div class="titre"><i class="fas fa-book-open me-2"></i>BiblioManager</div>
+        <a href="#" onclick="naviguer('dashboard')" class="menu-link active" id="lien-dashboard"><i class="fas fa-chart-pie me-2"></i> Tableau de bord</a>
+        <a href="#" onclick="naviguer('users')" class="menu-link" id="lien-users"><i class="fas fa-users me-2"></i> Adhérents</a>
+        <a href="#" onclick="naviguer('posts')" class="menu-link" id="lien-posts"><i class="fas fa-book me-2"></i> Livres</a>
+        <a href="#" onclick="naviguer('comments')" class="menu-link" id="lien-comments"><i class="fas fa-pen-nib me-2"></i> Auteurs</a>
+        <a href="#" onclick="naviguer('todos')" class="menu-link" id="lien-todos"><i class="fas fa-exchange-alt me-2"></i> Emprunts</a>
+        <a href="#" onclick="naviguer('photos')" class="menu-link" id="lien-photos"><i class="fas fa-images me-2"></i> Couvertures</a>
+       
+        <a href="#" onclick="deconnexion()" class="mt-5 text-danger"><i class="fas fa-sign-out-alt me-2"></i> Déconnexion</a>
+    </div>
+
+    <div id="contenu">
+        <div id="section-dashboard">
+            <h3 class="mb-4 text-secondary">Tableau de bord de la Bibliothèque</h3>
+           
+            <div class="row mb-4">
+                <div class="col-md-3"><div class="stat-card" style="border-color: #3498db;"><h2>1,250</h2><span class="text-muted">Adhérents Inscrits</span></div></div>
+                <div class="col-md-3"><div class="stat-card" style="border-color: #2ecc71;"><h2>8,430</h2><span class="text-muted">Livres en Stock</span></div></div>
+                <div class="col-md-3"><div class="stat-card" style="border-color: #f1c40f;"><h2>145</h2><span class="text-muted">Emprunts en cours</span></div></div>
+                <div class="col-md-3"><div class="stat-card" style="border-color: #e74c3c;"><h2>12</h2><span class="text-muted">Retards signalés</span></div></div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8"><div class="graph-card"><h5>Statistiques des Emprunts (2025)</h5><canvas id="chart1"></canvas></div></div>
+                <div class="col-md-4"><div class="graph-card"><h5>Genres Populaires</h5><canvas id="chart2"></canvas></div></div>
+                <div class="col-md-4"><div class="graph-card"><h5>État des Stocks</h5><canvas id="chart3"></canvas></div></div>
+                <div class="col-md-4"><div class="graph-card"><h5>Activité Adhérents</h5><canvas id="chart4"></canvas></div></div>
+                <div class="col-md-4"><div class="graph-card"><h5>Répartition Géographique</h5><canvas id="chart5"></canvas></div></div>
+            </div>
+        </div>
+
+        <div id="section-crud" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 id="titre-crud" class="text-primary">Gestion</h3>
+                <div>
+                    <button class="btn btn-outline-dark me-2" onclick="exporterCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+                    <button class="btn btn-outline-danger me-2" onclick="exporterPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn btn-success" onclick="ouvrirModal()"><i class="fas fa-plus"></i> Ajouter</button>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <input type="text" id="recherche" class="form-control mb-3" placeholder="Rechercher (Titre, Nom...)" onkeyup="filtrer()">
+                   
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light" id="entete-tableau"></thead>
+                            <tbody id="corps-tableau"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-center mt-3">
+                        <button class="btn btn-outline-primary btn-sm mx-1" onclick="changerPage(-1)">Précédent</button>
+                        <span id="info-page" class="mx-3 align-self-center">Page 1</span>
+                        <button class="btn btn-outline-primary btn-sm mx-1" onclick="changerPage(1)">Suivant</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalForm" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Édition</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><form id="formulaire"><div id="champs-form"></div></form></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="sauvegarder()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
